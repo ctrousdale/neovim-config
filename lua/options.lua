@@ -1,12 +1,5 @@
--- [[ Setting options ]]
--- See `:help vim.opt`
--- NOTE: You can change these options as you wish!
---  For more options, you can see `:help option-list`
-
 -- Make line numbers default
 vim.opt.number = true
--- You can also add relative line numbers, to help with jumping.
---  Experiment for yourself to see if you like it!
 vim.opt.relativenumber = true
 
 -- Enable mouse mode, can be useful for resizing splits for example!
@@ -17,8 +10,6 @@ vim.opt.showmode = false
 
 -- Sync clipboard between OS and Neovim.
 --  Schedule the setting on the next event-loop tick to avoid startup impact.
---  Remove this option if you want your OS clipboard to remain independent.
---  See `:help 'clipboard'`
 vim.schedule(function()
 	vim.opt.clipboard = "unnamedplus"
 end)
@@ -66,14 +57,7 @@ vim.opt.scrolloff = 3
 -- See `:help 'confirm'`
 vim.opt.confirm = true
 
--- vim.api.nvim_create_autocmd('CmdlineEnter', {
---   pattern = '!',
---   callback = function()
---     vim.opt_local.wildignore:append { '*' }
---   end,
--- })
-
--- CopilotChat.nvim: Ensure completeopt is set for best autocompletion experience
+-- Keep completion options compatible with the popup menu.
 vim.opt.completeopt:append({ "noselect", "popup" })
 
 -- vim: ts=2 sts=2 sw=2 et

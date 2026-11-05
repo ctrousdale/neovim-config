@@ -83,15 +83,14 @@ local function assert_plugin_keymap_prefixes()
 				and other_mapping.keys:sub(1, #mapping.keys) == mapping.keys
 			then
 				error(
-					("plugin keymap %s|%s (%s) is a prefix of %s|%s (%s)")
-						:format(
-							mapping.mode,
-							mapping.keys,
-							mapping.owner,
-							other_mapping.mode,
-							other_mapping.keys,
-							other_mapping.owner
-						)
+					("plugin keymap %s|%s (%s) is a prefix of %s|%s (%s)"):format(
+						mapping.mode,
+						mapping.keys,
+						mapping.owner,
+						other_mapping.mode,
+						other_mapping.keys,
+						other_mapping.owner
+					)
 				)
 			end
 		end
@@ -114,7 +113,7 @@ local function assert_language_registry()
 
 		local runtime_config = vim.lsp.config[server_name]
 		if type(runtime_config) ~= "table" or type(runtime_config.capabilities) ~= "table" then
-			error(("LSP server %s is not enabled with completion capabilities"):format(server_name))
+			error(("LSP server %s has no resolved capabilities table"):format(server_name))
 		end
 	end
 
@@ -151,6 +150,21 @@ local function assert_format_policy()
 	vim.api.nvim_buf_delete(generated_buffer, { force = true })
 end
 
+local function assert_treesitter_highlighting()
+	local bufnr = vim.api.nvim_create_buf(false, true)
+	local has_parser = pcall(vim.treesitter.get_parser, bufnr, "python")
+	if has_parser then
+		vim.bo[bufnr].filetype = "python"
+		local active = vim.treesitter.highlighter.active[bufnr] ~= nil
+		vim.api.nvim_buf_delete(bufnr, { force = true })
+		if not active then
+			error("Python Tree-sitter highlighting did not start despite an available parser")
+		end
+	else
+		vim.api.nvim_buf_delete(bufnr, { force = true })
+	end
+end
+
 local function assert_docker_filetypes()
 	local function filetype_for(filename, lines)
 		local bufnr = vim.api.nvim_create_buf(false, true)
@@ -182,6 +196,7 @@ function M.run()
 		assert_plugin_keymap_prefixes,
 		assert_language_registry,
 		assert_format_policy,
+		assert_treesitter_highlighting,
 		assert_docker_filetypes,
 	}) do
 		local ok, err = xpcall(check, debug.traceback)

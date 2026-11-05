@@ -4,7 +4,7 @@ require("config.languages.types")
 local language = {
 	lsp = {},
 	formatters = {
-		markdown = { "prettierd", "prettier" },
+		markdown = { "prettierd", "prettier", stop_after_first = true },
 	},
 	linters = {
 		markdown = { "markdownlint" },

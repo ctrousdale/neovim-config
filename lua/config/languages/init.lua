@@ -1,5 +1,5 @@
 local language_modules = {}
-local languages_dir = vim.fn.stdpath("config") .. "/lua/config/languages"
+local languages_dir = vim.fs.dirname(debug.getinfo(1, "S").source:sub(2))
 
 for name, type in vim.fs.dir(languages_dir) do
 	local module_name = name:match("^(.*)%.lua$")

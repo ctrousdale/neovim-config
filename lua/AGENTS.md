@@ -17,7 +17,7 @@ Lua modules for options, keymaps, startup validation, and plugin configuration.
 
 ## Start Here
 - Plugin specs: `nvim/lua/plugins/` is auto-imported by `lazy-plugins.lua` using `{ import = "plugins" }`.
-- LSP implementation: `nvim/lua/config/lsp/{attach,diagnostics,servers}.lua`.
+- LSP implementation: `nvim/lua/config/lsp/{diagnostics,servers}.lua`; attachment keymaps live in `plugins/nvim-lspconfig.lua`.
 - Snacks implementation: `nvim/lua/config/snacks/{init,options,keys}.lua`.
 
 ## Notes

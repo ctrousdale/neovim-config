@@ -1,44 +1,55 @@
-return { -- Highlight, edit, and navigate code
+local function parser_install_dir()
+	local site = vim.fn.stdpath("data") .. "/site"
+	local parser_dir = site .. "/parser"
+	local entries = vim.uv.fs_scandir(parser_dir)
+	if entries then
+		while true do
+			local name, kind = vim.uv.fs_scandir_next(entries)
+			if not name then
+				break
+			end
+			if kind == "link" and name:match("%.so$") then
+				local target = vim.uv.fs_realpath(parser_dir .. "/" .. name)
+				if target and target:match("^/nix/store/") then
+					-- Keep :TSUpdate and :TSUninstall away from Home Manager's links.
+					-- Explicit :TSInstall uses this separate, higher-priority directory.
+					return vim.fn.stdpath("data") .. "/treesitter"
+				end
+			end
+		end
+	end
+	return site
+end
+
+return {
 	"nvim-treesitter/nvim-treesitter",
+	lazy = false,
 	build = ":TSUpdate",
-	main = "nvim-treesitter", -- Sets main module to use for opts
-	-- [[ Configure Treesitter ]] See `:help nvim-treesitter`
-	opts = {
-		ensure_installed = {
-			-- Removing, since NixOS needs to manage dynamically
-			-- linked libraries itself, not via Mason
-			-- 'bash',
-			-- 'c',
-			-- 'diff',
-			-- 'html',
-			-- 'lua',
-			-- 'luadoc',
-			-- 'markdown',
-			-- 'markdown_inline',
-			-- 'query',
-			-- 'vim',
-			-- 'vimdoc',
-		},
-		-- Autoinstall languages that are not installed
-		auto_install = false,
-		highlight = {
-			enable = true,
-			-- Some languages depend on vim's regex highlighting system (such as Ruby) for indent rules.
-			--  If you are experiencing weird indenting issues, add the language to
-			--  the list of additional_vim_regex_highlighting and disabled languages for indent.
-			additional_vim_regex_highlighting = {
-				"ruby",
-			},
-		},
-		indent = {
-			enable = true,
-			disable = { "ruby" },
-		},
-	},
-	-- There are additional nvim-treesitter modules that you can use to interact
-	-- with nvim-treesitter. You should go explore a few and see what interests you:
-	--
-	--    - Incremental selection: Included, see `:help nvim-treesitter-incremental-selection-mod`
-	--    - Show your current context: https://github.com/nvim-treesitter/nvim-treesitter-context
-	--    - Treesitter + textobjects: https://github.com/nvim-treesitter/nvim-treesitter-textobjects
+	config = function()
+		require("nvim-treesitter").setup({ install_dir = parser_install_dir() })
+
+		vim.api.nvim_create_autocmd("FileType", {
+			group = vim.api.nvim_create_augroup("TreesitterHighlight", { clear = true }),
+			callback = function(event)
+				if vim.bo[event.buf].indentexpr == "v:lua.require'nvim-treesitter'.indentexpr()" then
+					vim.bo[event.buf].indentexpr = ""
+				end
+				local lang = vim.treesitter.language.get_lang(event.match) or event.match
+				if not pcall(vim.treesitter.start, event.buf, lang) then
+					return
+				end
+
+				if lang == "ruby" then
+					-- Ruby's indentation relies on the legacy syntax engine.
+					vim.bo[event.buf].syntax = "ON"
+					return
+				end
+
+				local ok, query = pcall(vim.treesitter.query.get, lang, "indents")
+				if ok and query then
+					vim.bo[event.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+				end
+			end,
+		})
+	end,
 }

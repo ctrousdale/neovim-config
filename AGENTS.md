@@ -17,3 +17,7 @@ Neovim configuration entrypoint and plugin bootstrap.
 
 ## Notes
 Plugin-specific configuration lives under `nvim/lua/plugins/`.
+- Language descriptors are discovered relative to the active registry source. Formatter alternatives use Conform's `stop_after_first`; other formatter lists run in sequence.
+- `:checkhealth config` reports missing language tools as optional warnings.
+- NixOS provisions language tools through Home Manager; Mason remains available for tools installed on non-Nix machines.
+- Tree-sitter highlighting starts for available parsers. Install parsers through Nix on NixOS and `:TSInstall` on other systems; keep parser and query versions compatible when updating plugins.
